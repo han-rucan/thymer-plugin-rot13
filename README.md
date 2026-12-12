@@ -1,31 +1,29 @@
-# ROT13 — plugin globale per Thymer
+# ROT13 — global plugin for Thymer
 
-Aggiunge due comandi alla Command Palette (Ctrl/Cmd+P):
+Adds two commands to the Command Palette (Ctrl/Cmd+P):
 
-- **ROT13: Selection**: applica ROT13 al testo selezionato, anche su più righe.
-- **ROT13: Whole page**: applica ROT13 a tutte le righe della pagina attiva (il titolo resta invariato).
+- **ROT13: Selection**: applies ROT13 to the selected text, even across several lines.
+- **ROT13: Whole page**: applies ROT13 to every line of the active page (the page title is left unchanged).
 
-Cambia solo il testo (normale, grassetto, corsivo, codice e titolo dei link con titolo). URL, hashtag, menzioni, riferimenti, date e icone restano invariati. ROT13 si annulla da solo: basta rilanciare lo stesso comando.
+Only text is changed (plain, bold, italic, code, and the title of titled links). URLs, hashtags, mentions, references, dates and icons stay as they are. ROT13 undoes itself: run the same command again to get the original text back.
 
-## Installazione
+## Installation from URL
 
-1. In Thymer: Command Palette → **Plugins** → **Add Plugin** → **Create a Plugin** (plugin globale).
-2. In **Custom Code** cancella tutto il modello già presente (`class Plugin … onLoad() { … }`) e incolla `plugin.js` al suo posto. Non va incollato dentro `onLoad()`. Poi incolla `plugin.json` in **Configuration** e fai **Preview → Save**.
+As a workspace administrator: **Plugins → Add plugin → Install from URL** and paste:
 
-Altrimenti pubblica questa cartella su GitHub e installala da **Install from URL** (usa `thymer-plugin.json`).
+```
+https://github.com/han-rucan/thymer-plugin-rot13
+```
 
-## Test
+## Manual installation
+
+1. In Thymer: Command Palette → **Plugins** → **Add Plugin** → **Create a Plugin** (global plugin).
+2. In **Custom Code**, delete the whole template that is already there (`class Plugin … onLoad() { … }`) and paste `plugin.js` in its place. Do not paste it inside `onLoad()`. Then paste `plugin.json` into **Configuration** and choose **Preview → Save**.
+
+## Tests
 
 ```bash
 node --test
 ```
 
-Coprono la logica pura (ROT13 e trasformazione dei segmenti). La lettura della selezione dipende dal DOM di Thymer, perché l'SDK non offre un'API per la selezione: va provata nell'app.
-
-## Installazione da URL
-
-Come amministratore del workspace: **Plugins → Add plugin → Install from URL** e incolla:
-
-```
-https://github.com/han-rucan/thymer-plugin-rot13
-```
+They cover the pure logic (ROT13 and segment transformation). Reading the selection depends on Thymer's DOM, because the SDK has no API for the selection: test it in the app.
