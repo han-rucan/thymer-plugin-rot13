@@ -1,0 +1,6 @@
+{
+	"ver": 1,
+	"name": "ROT13",
+	"icon": "abc",
+	"description": "Command Palette commands to ROT13 the selected text or the whole page."
+}
