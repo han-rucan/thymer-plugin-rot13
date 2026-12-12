@@ -1,4 +1,4 @@
-// Test della logica pura di plugin.js. Esecuzione: node --test
+// Tests for the pure logic in plugin.js. Run: node --test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

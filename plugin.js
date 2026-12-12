@@ -1,22 +1,22 @@
 /**
- * ROT13 — plugin globale per Thymer.
+ * ROT13 — global Thymer plugin.
  *
- * Aggiunge due comandi alla Command Palette:
- *   - "ROT13: Selection"  → ROT13 del testo selezionato (una o più righe)
- *   - "ROT13: Whole page" → ROT13 di tutte le righe della pagina attiva
+ * Adds two Command Palette commands:
+ *   - "ROT13: Selection"  → ROT13 of the selected text (one or more lines)
+ *   - "ROT13: Whole page" → ROT13 of every line in the active page
  *
- * Cambia solo i segmenti di testo (testo, grassetto, corsivo, codice e il titolo
- * dei link con titolo). URL, hashtag, menzioni, riferimenti, date e icone restano
- * invariati, così la pagina continua a funzionare. ROT13 è l'inverso di se stesso:
- * rilanciare lo stesso comando ripristina il testo originale.
+ * Only textual segments are changed (text, bold, italic, code and the title of
+ * titled links). URLs, hashtags, mentions, references, dates and icons are left
+ * as they are, so the page keeps working. ROT13 is its own inverse: running the
+ * same command again restores the original text.
  *
- * L'SDK non ha un'API per la selezione dell'editor, quindi la selezione si legge
- * dal DOM: Thymer la disegna come rettangoli `.text-selection-self .text-selection`
- * (a volte anche come selezione nativa) e ogni riga è un `.listitem[data-guid]`.
- * Aprire la Command Palette toglie il focus all'editor, quindi il plugin ricorda
- * l'ultima selezione vista nell'editor e la usa quando quella attuale non c'è più.
+ * The SDK has no API for the editor selection, so the selection is read from the
+ * DOM: Thymer draws it as `.text-selection-self .text-selection` rectangles (and
+ * sometimes as a native selection), and every line is a `.listitem[data-guid]`.
+ * Opening the Command Palette moves focus away from the editor, so the last
+ * selection seen in the editor is remembered and used when the live one is gone.
  *
- * Incolla questo file in Custom Code così com'è (senza `export`, non serve build).
+ * Paste this file into Custom Code as-is (no `export`, no build step needed).
  */
 
 const LISTITEM_SELECTOR = '.listitem[data-guid]';
@@ -24,7 +24,7 @@ const SELECTION_HIGHLIGHT_SELECTOR = '.text-selection-self .text-selection';
 const STASH_MAX_AGE_MS = 5 * 60 * 1000;
 
 // ---------------------------------------------------------------------------
-// Logica pura (niente DOM, niente API di Thymer) — coperta da rot13.test.mjs
+// Pure logic (no DOM, no Thymer API) — covered by rot13.test.mjs
 // ---------------------------------------------------------------------------
 
 /** @param {string} str */
@@ -35,11 +35,11 @@ function rot13(str) {
 	});
 }
 
-/** Tipi di segmento il cui `text` è una stringa che l'utente legge. */
+/** Segment types whose `text` is a plain string the user reads. */
 const STRING_SEGMENT_TYPES = new Set(['text', 'bold', 'italic', 'code']);
 
 /**
- * Il testo visibile e ruotabile di un segmento, o null se va lasciato com'è.
+ * The visible, rotatable text of a segment, or null if it must be left alone.
  * @param {{type: string, text: any}} seg
  * @returns {string|null}
  */
@@ -50,7 +50,7 @@ function rotatableText(seg) {
 }
 
 /**
- * Copia di `seg` con il testo ruotabile sostituito da `newText`.
+ * Copy of `seg` with its rotatable text replaced by `newText`.
  * @param {{type: string, text: any}} seg
  * @param {string} newText
  */
@@ -60,7 +60,7 @@ function withRotatableText(seg, newText) {
 }
 
 /**
- * ROT13 di tutto il testo ruotabile nei segmenti di una riga.
+ * ROT13 of all rotatable text in a line's segments.
  * @param {{type: string, text: any}[]} segments
  * @returns {{segments: {type: string, text: any}[], changed: boolean}}
  */
@@ -78,9 +78,9 @@ function rot13AllSegments(segments) {
 }
 
 /**
- * Dove inizia il testo ruotabile di ogni segmento nel testo visualizzato della riga.
- * I segmenti vengono cercati in ordine, così si saltano le decorazioni che l'editor
- * disegna intorno (numeri di lista, titoli dei riferimenti, date…). -1 = non trovato.
+ * Where each segment's rotatable text starts in the line's rendered text.
+ * Segments are searched in order, so decorations the editor renders around them
+ * (list numbers, reference titles, date chips…) are skipped over. -1 = not found.
  * @param {{type: string, text: any}[]} segments
  * @param {string} renderedText
  * @returns {number[]}
@@ -98,9 +98,9 @@ function locateSegments(segments, renderedText) {
 }
 
 /**
- * ROT13 dei soli caratteri in [start, end) del testo visualizzato.
+ * ROT13 of only the characters in [start, end) of the rendered text.
  * @param {{type: string, text: any}[]} segments
- * @param {number[]} positions  risultato di locateSegments()
+ * @param {number[]} positions  result of locateSegments()
  * @param {number} start
  * @param {number} end
  * @returns {{segments: {type: string, text: any}[], changed: boolean}}
@@ -123,11 +123,11 @@ function rot13SegmentsInRange(segments, positions, start, end) {
 }
 
 // ---------------------------------------------------------------------------
-// Funzioni DOM: trasformano ciò che l'editor mostra come selezionato in offset per riga
+// DOM helpers: turn what the editor shows as selected into per-line offsets
 // ---------------------------------------------------------------------------
 
 /**
- * I nodi di testo che appartengono alla riga stessa (non alle righe figlie annidate).
+ * Text nodes that belong to this line itself (not to nested child lines).
  * @param {Element} li
  * @returns {Text[]}
  */
@@ -143,8 +143,8 @@ function ownTextNodes(li) {
 }
 
 /**
- * Offset in caratteri di un punto del DOM nel testo visualizzato della riga.
- * Un punto prima della riga dà 0, un punto dopo la riga dà la lunghezza intera.
+ * Character offset of a DOM point within the line's own rendered text.
+ * Points before the line give 0, points after it give the full length.
  * @param {Text[]} texts
  * @param {Node} node
  * @param {number} offset
@@ -155,7 +155,7 @@ function offsetInLine(texts, node, offset) {
 	let idx = 0;
 	for (const t of texts) {
 		if (t === node) return idx + offset;
-		if (point.comparePoint(t, t.length) <= 0) idx += t.length; // t finisce prima del punto (o sul punto)
+		if (point.comparePoint(t, t.length) <= 0) idx += t.length; // t ends at/before the point
 		else break;
 	}
 	return idx;
@@ -192,7 +192,7 @@ function selectionFromHighlights(root) {
 	const highlights = /** @type {HTMLElement[]} */ (Array.from(root.querySelectorAll(SELECTION_HIGHLIGHT_SELECTOR)));
 	if (!highlights.length) return acc;
 	const doc = /** @type {any} */ (document);
-	// Fa sì che l'hit-testing passi attraverso i rettangoli di selezione e trovi il testo sotto.
+	// Let hit-testing see through the highlight rectangles to the text below.
 	const saved = highlights.map((h) => h.style.pointerEvents);
 	highlights.forEach((h) => (h.style.pointerEvents = 'none'));
 	try {
@@ -277,13 +277,13 @@ class Plugin extends AppPlugin {
 			onSelected: () => this.rot13Page(),
 		});
 
-		// Ricorda la selezione dell'editor prima che la Command Palette prenda il focus.
+		// Remember the editor selection before the Command Palette takes focus.
 		this.onEditorActivity = () => this.captureSelection();
 		this.onEditorActivityLater = () => requestAnimationFrame(() => this.captureSelection());
 		document.addEventListener('selectionchange', this.onEditorActivityLater, true);
 		window.addEventListener('mouseup', this.onEditorActivityLater, true);
 		window.addEventListener('keyup', this.onEditorActivityLater, true);
-		window.addEventListener('keydown', this.onEditorActivity, true); // prima che Ctrl/Cmd+P apra la palette
+		window.addEventListener('keydown', this.onEditorActivity, true); // before Ctrl/Cmd+P opens the palette
 	}
 
 	onUnload() {
@@ -293,7 +293,7 @@ class Plugin extends AppPlugin {
 		window.removeEventListener('keydown', this.onEditorActivity, true);
 	}
 
-	/** L'elemento del pannello attivo, o in mancanza l'intero documento. */
+	/** The element of the active panel, or the whole document as a fallback. */
 	scanRoot() {
 		const panel = this.ui.getActivePanel();
 		return (panel && panel.getElement()) || document.body;
@@ -313,12 +313,12 @@ class Plugin extends AppPlugin {
 			if (lines.length) {
 				this.stash = { lines, at: Date.now() };
 			} else if (closestLine(document.activeElement) || closestLine(window.getSelection()?.focusNode || null)) {
-				// Il cursore è tornato nell'editor senza selezione: dimentica la selezione precedente.
+				// Caret is back in the editor with nothing selected: forget the old selection.
 				this.stash = null;
 			}
-			// Altrimenti il focus è altrove (es. nella Command Palette): tieni quella salvata.
+			// Otherwise focus is elsewhere (e.g. the Command Palette): keep what we had.
 		} catch (e) {
-			// Il tracciamento della selezione non deve mai bloccare la scrittura nell'editor.
+			// Never let selection tracking break typing in the editor.
 		}
 	}
 
