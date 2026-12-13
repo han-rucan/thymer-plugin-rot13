@@ -9,5 +9,6 @@
     "config": "plugin.json",
     "js": "plugin.js"
   },
-  "homepage": "https://github.com/han-rucan/thymer-plugin-rot13"
+  "homepage": "https://github.com/han-rucan/thymer-plugin-rot13",
+  "license": "MIT"
 }

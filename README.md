@@ -27,3 +27,7 @@ node --test
 ```
 
 They cover the pure logic (ROT13 and segment transformation). Reading the selection depends on Thymer's DOM, because the SDK has no API for the selection: test it in the app.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
