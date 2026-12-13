@@ -85,3 +85,21 @@ test('selection outside textual segments changes nothing', () => {
 	const { changed } = rot13SegmentsInRange(segs, [0], 3, 5);
 	assert.equal(changed, false);
 });
+
+test('second run works when the rendered text is stale (still shows the pre-ROT13 text)', () => {
+	// After the first run the stored selection can carry the old rendered text,
+	// while the line's segments already hold the rotated text.
+	const segs = [
+		{ type: 'text', text: 'uryyb ' },
+		{ type: 'bold', text: 'jbeyq' },
+	];
+	const staleRendered = 'hello world';
+	const pos = locateSegments(segs, staleRendered);
+	assert.deepEqual(pos, [0, 6]);
+	const { segments, changed } = rot13SegmentsInRange(segs, pos, 0, staleRendered.length);
+	assert.equal(changed, true);
+	assert.deepEqual(segments, [
+		{ type: 'text', text: 'hello ' },
+		{ type: 'bold', text: 'world' },
+	]);
+});

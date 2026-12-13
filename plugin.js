@@ -81,6 +81,9 @@ function rot13AllSegments(segments) {
  * Where each segment's rotatable text starts in the line's rendered text.
  * Segments are searched in order, so decorations the editor renders around them
  * (list numbers, reference titles, date chips…) are skipped over. -1 = not found.
+ * The rendered text may lag one ROT13 behind the segments (the DOM is read just
+ * after a previous run, before the editor re-rendered); ROT13 keeps lengths and
+ * positions, so the rotated form of the segment is searched as a fallback.
  * @param {{type: string, text: any}[]} segments
  * @param {string} renderedText
  * @returns {number[]}
@@ -90,7 +93,8 @@ function locateSegments(segments, renderedText) {
 	return segments.map((seg) => {
 		const text = rotatableText(seg);
 		if (text === null || text === '') return -1;
-		const at = renderedText.indexOf(text, cursor);
+		let at = renderedText.indexOf(text, cursor);
+		if (at < 0) at = renderedText.indexOf(rot13(text), cursor);
 		if (at < 0) return -1;
 		cursor = at + text.length;
 		return at;
@@ -251,6 +255,16 @@ function caretAt(doc, x, y) {
 	return null;
 }
 
+/**
+ * The line's rendered text as the editor shows it now; the copy stored with the
+ * selection can be stale. Offsets stay valid either way, since ROT13 keeps length.
+ * @param {LineSelection} line
+ */
+function currentRenderedText(line) {
+	const li = document.querySelector(`${LISTITEM_SELECTOR}[data-guid="${CSS.escape(line.guid)}"]`);
+	return li ? ownTextNodes(li).map((t) => t.data).join('') : line.renderedText;
+}
+
 /** @param {Node|null} node */
 function closestLine(node) {
 	const el = node && (node.nodeType === Node.ELEMENT_NODE ? /** @type {Element} */ (node) : node.parentElement);
@@ -336,7 +350,7 @@ class Plugin extends AppPlugin {
 		for (const line of lines) {
 			const item = await this.data.getLineItem(line.guid);
 			if (!item || !item.segments || !item.segments.length) continue;
-			const positions = locateSegments(item.segments, line.renderedText);
+			const positions = locateSegments(item.segments, currentRenderedText(line));
 			const result = rot13SegmentsInRange(item.segments, positions, line.start, line.end);
 			if (!result.changed) continue;
 			await item.setSegments(/** @type {any} */ (result.segments));
