@@ -2,7 +2,7 @@
   "id": "han-rucan.rot13",
   "name": "ROT13",
   "author": "Antonio Ruccia",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "global",
   "description": "Adds two Command Palette commands: ROT13 of the selection and ROT13 of the whole page.",
   "files": {
